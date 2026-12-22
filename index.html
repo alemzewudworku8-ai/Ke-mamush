@@ -1,1 +1,297 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ለአንቺ — Romantic QR Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #ffe4ec 0%, #fff5f7 45%, #fde2e8 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 430px;
+      display: grid;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(190, 24, 93, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.25);
+    }
+    .heart {
+      font-size: 48px;
+      animation: beat 1.25s infinite;
+      margin-bottom: 6px;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    h1 { color: #be123c; font-size: 26px; margin-bottom: 12px; }
+    .photo-frame {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fff0f4;
+      border: 2px dashed #fda4af;
+      margin-bottom: 14px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .photo-frame img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-fallback {
+      padding: 18px;
+      color: #9f1239;
+      font-size: 14px;
+      display: none;
+    }
+    .message {
+      color: #374151;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button, label.btn {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.28);
+    }
+    button.secondary, label.secondary {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fda4af;
+      box-shadow: none;
+    }
+    input[type="file"] { display: none; }
+    .qr-box h2 {
+      font-size: 18px;
+      color: #9f1239;
+      margin-bottom: 8px;
+    }
+    .qr-box p {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+    .qr-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input.url-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #fbcfe8;
+      font-size: 13px;
+      color: #111827;
+    }
+    .qr-preview {
+      width: 190px;
+      height: 190px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: #fff;
+      padding: 10px;
+      border: 1px solid #fecdd3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .status {
+      font-size: 12px;
+      color: #9f1239;
+      margin-top: 8px;
+    }
+    .fx {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.92;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="heart">❤️</div>
+      <h1>እወድሻለሁ</h1>
 
+      <div class="photo-frame">
+        <img id="lovePhoto" src="photo.jpg" alt="Our Photo" />
+        <div class="photo-fallback" id="photoFallback">
+          ፎቶው በrepo ውስጥ ገና አልተገኘም። ከታች <b>ፎቶ Preview</b> በመጫን ማየት ወይም <code>photo.jpg</code>ን GitHub ላይ መጫን ይችላሉ።
+        </div>
+      </div>
+
+      <div class="message">
+ይህ ትንሽ ገጽ ለአንቺ ብቻ የተዘጋጀ ነው::
+ሁልጊዜ በልቤ ውስጥ ነሽ። 🌹💖
+      </div>
+
+      <div class="actions">
+        <button id="musicBtn" type="button">🎵 ሙዚቃ አጫውት</button>
+        <label class="btn secondary" for="previewPhoto">🖼️ ፎቶ Preview</label>
+        <input type="file" id="previewPhoto" accept="image/*" />
+      </div>
+      <div class="status" id="musicStatus">ሙዚቃ፡ song.mp3 ሲጫን ይሰራል</div>
+    </div>
+
+    <div class="card qr-box">
+      <h2>✨ የፍቅር QR Code Preview</h2>
+      <p>የVercel ሊንክዎን ያረጋግጡ — ቀጥታ QR ኮድ ይፈጠራል።</p>
+      <div class="qr-row">
+        <input
+          id="siteUrl"
+          class="url-input"
+          type="url"
+          value="https://for-my-love-phi-lac.vercel.app"
+        />
+        <button id="genQrBtn" type="button">አድስ</button>
+      </div>
+      <div class="qr-preview">
+        <img id="qrImg" alt="QR Code Preview" />
+      </div>
+      <div class="actions">
+        <a id="downloadQr" class="btn" download="love-qr.png">⬇️ QR አውርድ</a>
+        <button id="copyLinkBtn" class="secondary" type="button">📋 ሊንክ ቅዳ</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    const lovePhoto = document.getElementById("lovePhoto");
+    const photoFallback = document.getElementById("photoFallback");
+    const previewPhoto = document.getElementById("previewPhoto");
+
+    lovePhoto.addEventListener("error", () => {
+      lovePhoto.style.display = "none";
+      photoFallback.style.display = "block";
+    });
+
+    previewPhoto.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      lovePhoto.src = URL.createObjectURL(file);
+      lovePhoto.style.display = "block";
+      photoFallback.style.display = "none";
+    });
+
+    const audio = document.getElementById("bgAudio");
+    const musicBtn = document.getElementById("musicBtn");
+    const musicStatus = document.getElementById("musicStatus");
+    let playing = false;
+
+    musicBtn.addEventListener("click", async () => {
+      try {
+        if (!playing) {
+          await audio.play();
+          musicBtn.textContent = "⏸ አቁም";
+          musicStatus.textContent = "ሙዚቃ እየተጫወተ ነው...";
+          playing = true;
+        } else {
+          audio.pause();
+          musicBtn.textContent = "🎵 ሙዚቃ አጫውት";
+          musicStatus.textContent = "ሙዚቃ ቆሟል";
+          playing = false;
+        }
+      } catch {
+        musicStatus.textContent = "song.mp3 በrepo ውስጥ ገና አልተገኘም (ወይም ስሙ የተለየ ነው)።";
+      }
+    });
+
+    const siteUrl = document.getElementById("siteUrl");
+    const qrImg = document.getElementById("qrImg");
+    const genQrBtn = document.getElementById("genQrBtn");
+    const downloadQr = document.getElementById("downloadQr");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+    function updateQr() {
+      const url = (siteUrl.value || "https://for-my-love-phi-lac.vercel.app").trim();
+      const qrApi = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data=" + encodeURIComponent(url);
+      qrImg.src = qrApi;
+      downloadQr.href = qrApi;
+    }
+
+    genQrBtn.addEventListener("click", updateQr);
+    siteUrl.addEventListener("change", updateQr);
+    copyLinkBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(siteUrl.value.trim());
+        copyLinkBtn.textContent = "✅ ተቀድቷል";
+        setTimeout(() => (copyLinkBtn.textContent = "📋 ሊንክ ቅዳ"), 1500);
+      } catch {
+        alert("ሊንኩን በእጅ ይቅዱት: " + siteUrl.value);
+      }
+    });
+    updateQr();
+
+    const icons = ["🌸", "🌺", "🌹", "❤️", "💖", "✨"];
+    setInterval(() => {
+      const el = document.createElement("div");
+      el.className = "fx";
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (18 + Math.random() * 18) + "px";
+      const duration = 4 + Math.random() * 4;
+      el.style.animationDuration = duration + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }, 420);
+  </script>
+</body>
+</html>
